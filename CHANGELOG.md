@@ -22,6 +22,18 @@ Versioning](https://semver.org/spec/v2.0.0.html).
   sides of the screen.
 - Similarly, popups should no longer spuriously appear in the wrong placeo n
   screen. This mostly affected _MeldaProduction_ plugin
+- Fixed Wine not knowing where a plugin's editor is located on the screen until
+  the window was moved for the first time. This could cause popups and menus to
+  open in the wrong place, and it affected all plugins that don't resize their
+  editor while opening it, like the older **KORG Collection** plugins.
+- Fixed the same positions being wrong after moving the window in hosts that
+  embed the editor inside of multiple nested windows.
+- Fixed Wine being told that the editor has the size of the host's window instead
+  of its actual size.
+- Fixed the X11 root window or a window manager frame being mistaken for the
+  host's window, which could cause keyboard focus to be given to the wrong window.
+- The older **KORG Collection** plugins (M1, MS-20, Polysix, etc.) now load and
+  open their editors roughly twice as fast.
 
 ### Removed
 

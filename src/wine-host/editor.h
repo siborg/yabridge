@@ -126,6 +126,18 @@ class DeferredWin32Window {
 };
 
 /**
+ * A window's size and its position relative to the root window.
+ */
+struct WindowGeometry {
+    int16_t x;
+    int16_t y;
+    uint16_t width;
+    uint16_t height;
+
+    bool operator==(const WindowGeometry&) const = default;
+};
+
+/**
  * TODO: This documentation needs to be updated with the recent changes to how
  *       embedding is handled.
  *
@@ -317,13 +329,21 @@ class Editor {
      * After `parent_window_` gets reparented, we may need to redetect which
      * toplevel-ish window the host is using and adjust the events we're
      * subscribed to accordingly.
+     *
+     * @throw std::runtime_error If the window tree could not be queried.
      */
-    void redetect_host_window() noexcept;
+    void redetect_host_window();
 
     /**
-     * Get offset of parent window to fix mouse coordinates.
+     * Tell Wine where on the screen `wine_window_` is located and how large it
+     * is by sending it a synthetic `ConfigureNotify` event, like a window
+     * manager would. If this gets out of sync then popups and menus will be
+     * opened in the wrong place.
+     *
+     * @param force Send the event even if the geometry has not changed since the
+     *   last time this function was called.
      */
-    std::array<int16_t, 2> get_parent_window_offset();
+    void sync_wine_window_geometry(bool force) noexcept;
 
     /**
      * Reparent `child` to `new_parent`. This includes the flush.
@@ -353,11 +373,12 @@ class Editor {
     Size wrapper_window_size_;
 
     /**
-     * Last received configurations for the host and parent windows.
+     * The geometry we last reported to Wine, with the position being relative to
+     * the root window.
+     *
+     * @see sync_wine_window_geometry
      */
-    xcb_configure_notify_event_t host_window_config_;
-    xcb_configure_notify_event_t parent_window_config_;
-    bool parent_window_config_abs_;
+    std::optional<WindowGeometry> last_synced_geometry_;
 
     /**
      * The handle for the window created through Wine that the plugin uses to
