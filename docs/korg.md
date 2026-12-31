@@ -55,6 +55,17 @@ Using GLX instead of EGL or lowering Wine's DPI setting did not help.
 The X11 root window or a window manager frame could be mistaken for the host's
 window, which is the window that keyboard focus is given back to.
 
+## KORG Software Pass
+
+KORG's plugin manager did not work under Wine: it showed a "No Internet
+Connection" screen, its product list didn't load, and the browser login never
+made it back to the application. These are problems with Wine and the desktop
+integration and not with yabridge, so the fix is a separate script. See
+[`tools/korg-software-pass`](../tools/korg-software-pass/README.md) for
+instructions. With it, logging in with a real KORG account and seeing the
+registered plugins works. The login and activation themselves are not modified or
+bypassed.
+
 ## Results
 
 "Position" means that Wine's idea of the editor's position and size matched the X

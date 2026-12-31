@@ -8,7 +8,8 @@
 > and the older KORG Collection plugins load and open about twice as fast. Some
 > plugins still don't display anything. See
 > [**KORG plugins under yabridge**](docs/korg.md) for the results per plugin and
-> the known problems. There are no prebuilt binaries, so you'll need to
+> the known problems. If you can't log in to **KORG Software Pass**, then use
+> [this fix](tools/korg-software-pass/README.md). There are no prebuilt binaries, so you'll need to
 > [build](#building) the `korg-compat` branch yourself.
 
 [![Automated builds](https://github.com/robbert-vdh/yabridge/workflows/Automated%20builds/badge.svg?branch=master&event=push)](https://github.com/robbert-vdh/yabridge/actions?query=workflow%3A%22Automated+builds%22+branch%3Amaster)
