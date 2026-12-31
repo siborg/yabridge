@@ -121,13 +121,12 @@ nested windows, and all five were positioned incorrectly there. "OK" in the
 
 - In Bitwig Studio 6.2 on KDE Plasma (Wayland), menus in WAVESTATION, MS-20 and
   Polysix open in the right place before and after moving the window. TRITON and
-  Prophecy also load there. This was before the ARP 2600 fix was added.
+  Prophecy also load there. ARP 2600 displays correctly with the redraw fix.
 
 WAVESTATION was always black in the headless environment, but it works in Bitwig.
 
 Not tested yet:
 
-- The ARP 2600 fix in a real DAW.
 - Other DAWs, such as REAPER.
 - The VST2 versions of these plugins, and CLAP plugins.
 - Audio output.
