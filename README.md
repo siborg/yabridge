@@ -4,9 +4,9 @@
 > This is an unofficial fork of
 > [robbert-vdh/yabridge](https://github.com/robbert-vdh/yabridge) that improves
 > compatibility with the plugins made by **KORG** under recent Wine versions. It
-> fixes editors being positioned incorrectly, and the older KORG Collection
-> plugins load and open about twice as fast. Some plugins still don't display
-> correctly, and this has not been tested in real DAWs yet. See
+> fixes menus opening in the wrong place and ARP 2600 opening with a black window,
+> and the older KORG Collection plugins load and open about twice as fast. Some
+> plugins still don't display anything. See
 > [**KORG plugins under yabridge**](docs/korg.md) for the results per plugin and
 > the known problems. There are no prebuilt binaries, so you'll need to
 > [build](#building) the `korg-compat` branch yourself.

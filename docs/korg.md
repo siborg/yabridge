@@ -40,6 +40,16 @@ Single runs, with nothing else being tested at the same time:
 | M1     | Create the plugin  | 6.2 s  | 3.2 s |
 | M1     | Open the editor    | 6.6 s  | 3.1 s |
 
+### ARP 2600 opening with a black window
+
+ARP 2600 draws a single OpenGL frame when its editor opens, and then doesn't draw
+anything until something changes. That frame could get lost while the window was
+still being set up. yabridge now asks the plugin to redraw its editor 0.5 and 2
+seconds after the window appears. Out of 24 editor openings without the redraw 12
+were black. With it, none were in 40 openings of ARP 2600 and ARP 2600 FX.
+
+Using GLX instead of EGL or lowering Wine's DPI setting did not help.
+
 ### Wrong window used for keyboard focus
 
 The X11 root window or a window manager frame could be mistaken for the host's
@@ -53,8 +63,8 @@ the GUI was visible in a screenshot.
 
 | Plugin                | Version | Position before       | Position now | Display             |
 | --------------------- | ------- | --------------------- | ------------ | ------------------- |
-| ARP 2600              | 1.2.2   | OK                    | OK           | Sometimes black     |
-| ARP 2600 FX           | 1.2.2   | OK                    | OK           | Sometimes black     |
+| ARP 2600              | 1.2.2   | OK                    | OK           | OK                  |
+| ARP 2600 FX           | 1.2.2   | OK                    | OK           | OK                  |
 | ARP ODYSSEY           | 1.5.3   | OK                    | OK           | OK                  |
 | ELECTRIBE-R           | 1.0.2   | OK                    | OK           | OK                  |
 | EP-1                  | 1.2.1   | Wrong in nested hosts | OK           | OK                  |
@@ -70,12 +80,14 @@ the GUI was visible in a screenshot.
 | MS-20FX               | 2.5.0   | Wrong until moved     | OK           | OK                  |
 | Polysix               | 2.5.0   | Wrong until moved     | OK           | OK                  |
 | Prophecy              | 1.6.0   | OK                    | OK           | OK                  |
+| Prophecy              | 1.7.2   | Not tested            | OK           | **Blank**           |
 | SGX-2                 | 1.0.3   | Wrong in nested hosts | OK           | OK                  |
 | TRINITY               | 1.1.4   | OK                    | OK           | **Blank**           |
 | TRITON                | 1.4.1   | OK                    | OK           | OK                  |
+| TRITON                | 1.4.7   | Not tested            | OK           | **Blank**           |
 | TRITON Extreme        | 1.1.1   | OK                    | OK           | OK                  |
 | VOX Super Continental | 1.2.1   | OK                    | OK           | OK                  |
-| WAVESTATION           | 2.5.0   | Wrong until moved     | OK           | **Black**           |
+| WAVESTATION           | 2.5.0   | Wrong until moved     | OK           | OK (in Bitwig)      |
 
 Before the changes only EP-1, SGX-2, MonoPoly, MS-20 and Polysix were tested in
 nested windows, and all five were positioned incorrectly there. "OK" in the
@@ -83,15 +95,12 @@ nested windows, and all five were positioned incorrectly there. "OK" in the
 
 ## Known problems
 
-- **Filter Ark** and **TRINITY** are always blank. They draw using
-  DirectComposition, and DXVK 3.2 reports `CreateSwapChainForComposition: Not
-  implemented`. Using Wine's own Direct3D implementation instead did not help.
-  This can't be fixed in yabridge.
-- **WAVESTATION** stays black, with and without these changes. The cause is not
-  known yet.
-- **ARP 2600** and **ARP 2600 FX** are sometimes black. For ARP 2600 this also
-  happens without these changes. The headless test environment may be to blame,
-  since these are OpenGL plugins and hardware EGL setup failed there.
+- **Filter Ark**, **TRINITY** and recent versions of **TRITON** (1.4.7) and
+  **Prophecy** (1.7.2) are always blank. They draw using DirectComposition, and
+  DXVK 3.2 reports `CreateSwapChainForComposition: Not implemented`. For Filter
+  Ark and TRINITY, using Wine's own Direct3D implementation instead did not help.
+  This can't be fixed in yabridge. The older TRITON 1.4.1 and Prophecy 1.6.0 do
+  work.
 
 ## How this was tested
 
@@ -99,10 +108,15 @@ nested windows, and all five were positioned incorrectly there. "OK" in the
 - In a small purpose-built VST3 host running under a headless KWin Wayland session
   with Xwayland, using one to three levels of nested windows.
 
+- In Bitwig Studio 6.2 on KDE Plasma (Wayland), menus in WAVESTATION, MS-20 and
+  Polysix open in the right place before and after moving the window. TRITON and
+  Prophecy also load there. This was before the ARP 2600 fix was added.
+
+WAVESTATION was always black in the headless environment, but it works in Bitwig.
+
 Not tested yet:
 
-- Real DAWs such as REAPER and Bitwig Studio.
-- Actually opening popups and menus. Only the coordinates Wine uses to position
-  them were checked.
+- The ARP 2600 fix in a real DAW.
+- Other DAWs, such as REAPER.
 - The VST2 versions of these plugins, and CLAP plugins.
 - Audio output.
