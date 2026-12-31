@@ -99,6 +99,15 @@ int YABRIDGE_EXPORT
     //       PSPaudioware's InfiniStrip and Shattered Glass Audio Code Red Free.
     OleInitialize(nullptr);
 
+    // NOTE: The older KORG Collection plugins (M1, MS-20, Polysix, etc.) load
+    //       and unload this library thousands of times while instantiating the
+    //       plugin and every time the editor is opened. Since nothing else uses
+    //       it, Wine has to map, link, and initialize the library and all of its
+    //       dependencies again every single time. That blocks the GUI for many
+    //       seconds. Holding on to a reference ourselves turns this into simple
+    //       reference counting. This is intentionally never freed.
+    LoadLibraryA("netapi32.dll");
+
     // The first argument is either a plugin type or 'group', in which case
     // we'll spawn a plugin group host process. In the past this was a separate
     // binary, but they have been merged since they share 95% of the same code.
