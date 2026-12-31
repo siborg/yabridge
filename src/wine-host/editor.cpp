@@ -51,6 +51,15 @@ using namespace std::literals::string_literals;
 constexpr size_t idle_timer_id = 1337;
 
 /**
+ * How long after the Wine window has been mapped we should ask the plugin to
+ * redraw its editor. The second one is there for when the plugin is still busy
+ * initializing its renderer the first time around.
+ *
+ * @see Editor::redraw_after_map
+ */
+constexpr std::array<std::chrono::milliseconds, 2> redraw_delays{500ms, 2000ms};
+
+/**
  * The X11 event mask for the host window, which in most DAWs except for Ardour
  * and REAPER will be the same as `parent_window_`.
  */
@@ -510,6 +519,26 @@ void Editor::sync_wine_window_geometry(bool force) noexcept {
     xcb_flush(x11_connection_.get());
 }
 
+void Editor::redraw_after_map() noexcept {
+    if (!mapped_at_ || std::chrono::steady_clock::now() - *mapped_at_ <
+                           redraw_delays[num_redraws_]) {
+        return;
+    }
+
+    logger_.log_editor_trace(
+        []() { return "DEBUG: Asking the plugin to redraw its editor"; });
+
+    // This only marks the windows as dirty, so the plugin will redraw them the
+    // next time it handles its messages
+    RedrawWindow(win32_window_.handle_, nullptr, nullptr,
+                 RDW_INVALIDATE | RDW_ALLCHILDREN);
+
+    num_redraws_ += 1;
+    if (num_redraws_ >= redraw_delays.size()) {
+        mapped_at_.reset();
+    }
+}
+
 void Editor::handle_x11_events() noexcept {
     // NOTE: Ardour will unmap the window instead of closing the editor. When
     //       the window is unmapped `wine_window_` doesn't exist and any X11
@@ -665,6 +694,10 @@ void Editor::handle_x11_events() noexcept {
                         wine_window_, xcb_wm_state_property_,
                         xcb_wm_state_property_, 32, 2, values.data());
                     xcb_flush(x11_connection_.get());
+
+                    // See `redraw_after_map()`
+                    mapped_at_ = std::chrono::steady_clock::now();
+                    num_redraws_ = 0;
 
                     // Without this Wine would think the window is still at the
                     // position it was created at until the user moves the
@@ -850,6 +883,7 @@ void Editor::handle_x11_events() noexcept {
         // between `host_window_` and `parent_window_` moves. Because of that
         // we'll always check where the window actually is.
         sync_wine_window_geometry(force_geometry_sync);
+        redraw_after_map();
     } catch (const std::runtime_error& error) {
         std::cerr << "Error occurred while handling X11 events, continuing: "
                   << error.what() << std::endl;

@@ -32,6 +32,8 @@ Versioning](https://semver.org/spec/v2.0.0.html).
   of its actual size.
 - Fixed the X11 root window or a window manager frame being mistaken for the
   host's window, which could cause keyboard focus to be given to the wrong window.
+- Fixed plugins that only draw a single frame when opening their editor, like
+  KORG's **ARP 2600**, sometimes staying black.
 - The older **KORG Collection** plugins (M1, MS-20, Polysix, etc.) now load and
   open their editors roughly twice as fast.
 

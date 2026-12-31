@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <memory>
 #include <optional>
 
@@ -346,6 +347,15 @@ class Editor {
     void sync_wine_window_geometry(bool force) noexcept;
 
     /**
+     * Ask the plugin to redraw its editor shortly after the window has been
+     * mapped. Some plugins that use OpenGL, like KORG's ARP 2600, draw a single
+     * frame when opening the editor and then don't draw anything else until
+     * something changes. That frame can get lost while the window is still being
+     * set up, and the editor would then stay black.
+     */
+    void redraw_after_map() noexcept;
+
+    /**
      * Reparent `child` to `new_parent`. This includes the flush.
      */
     void do_reparent(xcb_window_t child, xcb_window_t new_parent) const;
@@ -379,6 +389,19 @@ class Editor {
      * @see sync_wine_window_geometry
      */
     std::optional<WindowGeometry> last_synced_geometry_;
+
+    /**
+     * When the Wine window was last mapped, or a nullopt if there are no redraws
+     * left to do.
+     *
+     * @see redraw_after_map
+     */
+    std::optional<std::chrono::steady_clock::time_point> mapped_at_;
+
+    /**
+     * The number of redraws done since `mapped_at_`.
+     */
+    size_t num_redraws_ = 0;
 
     /**
      * The handle for the window created through Wine that the plugin uses to
